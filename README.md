@@ -13,7 +13,29 @@ Scores come from each model's published evaluation. A dash means no score for th
 | [IFEval](results/ifeval/) | 95.19 | 73.20 |
 | [BFCL V4, multi-turn only](results/bfcl-v4/) | 61.9 | 13.4 |
 
-Source: Walery Kusznirski (Relaw), *Trzy drogi do architektury LB448*, 9 December 2026. The figure reports a common protocol for each pair. Sample counts, raw traces, parser settings and actual API spend were unavailable in the figure.
+Source: Walery Kusznirski, *LFM3-1.7B i Bielik 11B w układzie tabeli Liquid*, Fabryka AI, 3 December 2026.
+
+Both models ran in vLLM with BF16 precision. Bielik used vLLM 0.32.0 with a 32,768-token context, the tool-call parser from `bielik-tools` and the chat template from its model card.
+
+| Benchmark | Fabryka evaluation settings |
+|---|---|
+| τ³-bench | `tau2-bench` 1.0.1, averaged over retail, airline, telecom and banking_knowledge. Pass¹ estimated from four trials per task, with `gpt-5.2` as the simulated customer and agent temperature 0.2. |
+| IFEval | Prompt-level strict accuracy on 541 prompts, temperature 0. |
+| BFCL V4 | Temperature 0, up to 32,768 output tokens. The breakdown below excludes web search. |
+
+| BFCL V4 category | LFM3-1.7B (%) | Bielik 11B v3.2 (%) |
+|---|---:|---:|
+| non_live | 86.9 | 87.8 |
+| live | 80.6 | 76.7 |
+| irrelevance | 84.5 | 61.5 |
+| multi_turn | 61.9 | 13.4 |
+| memory kv | 51.6 | 9.0 |
+| memory vector | 71.6 | 16.8 |
+| memory rec_sum | 65.8 | 32.3 |
+
+Bielik scored within four percentage points of LFM3 on the non_live and live function-call categories. The gap widened to 48.5 points on multi-turn tasks and ranged from 33.5 to 54.8 points across the three memory categories.
+
+Fabryka has prepared the datasets and is evaluating Bielik under a common protocol on IFBench, IFStruct, Multi-IF, GPQA, LiveCodeBench, SciCode, Claw-Eval, EnterpriseOps-Gym, AutomationBench, ToolSandbox, HLE and AA-Omniscience.
 
 ### Published benchmark scores
 
@@ -22,8 +44,8 @@ Each benchmark links to its results folder. **Can run without external APIs?** �
 | Category | Benchmark | Liquid LFM3-1.7B | Bielik 11B v3.2 Instruct | Can run without external APIs? | Public workload per target | External API cost (self-hosted target) |
 |---|---|---:|---:| --- |---|---|
 | Agents | [LiveClaw](results/liveclaw/) | 45.60 | — | 🟢 **Yes**. Some tasks call a configurable LLM judge. Other tasks use local checks. [Task formats](https://github.com/Mosi-AI/LiveClawBench/blob/main/docs/en/reference/task-format.md) | 134 tasks (v0.2.1) | $0 with self-hosted helpers |
-| Agents | [Claw-Eval General (EN), average](results/claw-eval-general-en-average/) | 68.64 | — | 🟡 **Depends on the tasks**. A local grader can replace Gemini. Live-search tasks require a search API key. General EN uses a Gemini 3 Flash grader. Both metrics use the same three graded trials. [Harness](https://github.com/claw-eval/claw-eval) | 161 tasks × 3 trials = 483 trajectories | Search usage + optional hosted grader |
-| Agents | [Claw-Eval General (EN), pass³](results/claw-eval-general-en-pass3/) | 51.40 | — | 🟡 **Depends on the tasks**. A local grader can replace Gemini. Live-search tasks require a search API key. General EN uses a Gemini 3 Flash grader. Both metrics use the same three graded trials. [Harness](https://github.com/claw-eval/claw-eval) | Same 483 trajectories | $0 incremental with saved grades |
+| Agents | [Claw-Eval General (EN), average](results/claw-eval-general-en-average/) | 68.64 | — | 🟡 **Depends on the tasks**. A local grader can replace Gemini. Live-search tasks require a search API key. General EN uses a Gemini 3 Flash grader. Both metrics use the same three graded trials. [Harness](https://github.com/claw-eval/claw-eval) | 107 EN tasks in the Fabryka set × 3 trials = 321 trajectories. The [Hugging Face general split](https://huggingface.co/datasets/claw-eval/Claw-Eval/viewer/default/general) contains 101 EN tasks. | Search usage + optional hosted grader |
+| Agents | [Claw-Eval General (EN), pass³](results/claw-eval-general-en-pass3/) | 51.40 | — | 🟡 **Depends on the tasks**. A local grader can replace Gemini. Live-search tasks require a search API key. General EN uses a Gemini 3 Flash grader. Both metrics use the same three graded trials. [Harness](https://github.com/claw-eval/claw-eval) | Same 321 Fabryka trajectories across three trials | $0 incremental with saved grades |
 | Agents | [BrowseComp-Plus (OpenClaw subset)](results/browsecomp-plus-openclaw-subset/) | 37.00 | — | 🟢 **Yes**. A local search index handles retrieval. The Qwen3-32B answer judge can also run locally. [Judging guide](https://github.com/texttron/BrowseComp-Plus/blob/main/docs/llm_as_judge.md) | Subset size unconfirmed (830 queries upstream) | $0 with local index and Qwen judge |
 | Agents | [WebArena-Verified](results/webarena-verified/) | 38.42 | — | 🟢 **Yes**. Self-host the websites and score browser traces with deterministic evaluators. [Harness](https://github.com/ServiceNow/webarena-verified) | 812 tasks | $0 |
 | Agents | [EnterpriseOps-Gym](results/enterpriseops-gym/) | 28.20 | — | 🟢 **Yes**. Run the domain servers locally. SQL checks the final database state. [Harness](https://github.com/ServiceNow/EnterpriseOps-Gym) | 649 public tasks | $0 |
@@ -39,15 +61,15 @@ Each benchmark links to its results folder. **Can run without external APIs?** �
 | Coding | [LiveCodeBench Pro 25Q2](results/livecodebench-pro-25q2/) | 31.74 | — | 🟢 **Yes**. The local contest judge compiles and tests each submission. [Harness](https://github.com/GavinZhengOI/LiveCodeBench-Pro) | 167 problems (2025 Q2 easy/medium split) | $0 |
 | Coding | [SciCode](results/scicode/) | 28.47 | — | 🟢 **Yes**. Run the generated scientific code against the reference tests. [Harness](https://github.com/scicode-bench/SciCode) | 65 test problems (80 including development) | $0 |
 | Instruction following | [IFEval](results/ifeval/) | 96.66 | 74.31 | 🟢 **Yes**. Python checkers verify the instructions. [Checkers](https://github.com/google-research/google-research/tree/master/instruction_following_eval) | 541 prompts | $0 |
-| Instruction following | [IFBench](results/ifbench/) | 73.03 | — | 🟢 **Yes**. Each constraint has a verification function. [Checkers](https://github.com/allenai/IFBench) | 294 prompts | $0 |
+| Instruction following | [IFBench](results/ifbench/) | 73.03 | — | 🟢 **Yes**. Each constraint has a verification function. [Checkers](https://github.com/allenai/IFBench) | 300 prompts in the [test file](https://github.com/allenai/IFBench/blob/main/data/IFBench_test.jsonl) | $0 |
 | Instruction following | [IFStruct](results/ifstruct/) | 93.72 | — | 🟢 **Yes**. Local validators check JSON or YAML structure, schemas and formatting. [Validator](https://github.com/Liquid4All/ifstruct) | 2,000 prompts | $0 |
 | Instruction following | [Multi-IF](results/multi-if/) | 89.10 | — | 🟢 **Yes**. The turns are in the dataset. Local instruction checkers score the responses. [Harness](https://github.com/facebookresearch/Multi-IF) | 4,501 conversations × 3 turns | $0 |
 | Knowledge | [GPQA Diamond](results/gpqa-diamond/) | 63.37 | 36.36 | 🟢 **Yes**. Extract the multiple-choice answer and compare it with the key. [Scorer](https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/gpqa/gpqa.py) | 198 questions | $0 |
 | Knowledge | [Humanity's Last Exam (no tools)](results/humanitys-last-exam-no-tools/) | 7.17 | — | 🟢 **Yes**. The candidate answers unaided. A separate LLM grades its answer. [Official grader](https://github.com/centerforaisafety/hle/blob/main/hle_eval/run_judge_results.py) | 2,500 public questions before modality filtering | $0 with self-hosted helpers |
 | Knowledge | [Humanity's Last Exam (with tools)](results/humanitys-last-exam-with-tools/) | 13.90 | — | 🔴 **No with the documented external tools**. Same LLM grading step. Search-enabled setups also call a search provider. [Search harness](https://github.com/Liquid4All/search_evals) | Same pool, separate tool-enabled run | Optional hosted judge + tool usage |
-| Knowledge | [AA-Omniscience (public)](results/aa-omniscience-public/) | 0.50 | — | 🟢 **Yes**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | 300 questions (public v1.1) | $0 with self-hosted helpers |
-| Knowledge | [AA-Omniscience accuracy (public)](results/aa-omniscience-accuracy-public/) | 7.07 | — | 🟢 **Yes**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | Same 300 responses | $0 incremental with saved grades |
-| Knowledge | [AA-Omniscience non-hallucination (public)](results/aa-omniscience-non-hallucination-public/) | 92.93 | — | 🟢 **Yes**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | Same 300 responses | $0 incremental with saved grades |
+| Knowledge | [AA-Omniscience (public)](results/aa-omniscience-public/) | 0.50 | — | 🟢 **Yes**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | 600 questions in [public v1](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public), 300 in public v1.1. Liquid’s version is unconfirmed. | $0 with self-hosted helpers |
+| Knowledge | [AA-Omniscience accuracy (public)](results/aa-omniscience-accuracy-public/) | 7.07 | — | 🟢 **Yes**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | Same responses as the index above (version unconfirmed) | $0 incremental with saved grades |
+| Knowledge | [AA-Omniscience non-hallucination (public)](results/aa-omniscience-non-hallucination-public/) | 92.93 | — | 🟢 **Yes**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | Same responses as the index above (version unconfirmed) | $0 incremental with saved grades |
 | Long context | [AA-LCR](results/aa-lcr/) | 52.83 | — | 🟢 **Yes**. An LLM judge checks the answer against the reference. [Scoring protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR) | 100 questions (~100K input tokens each) | $0 with self-hosted helpers |
 | Long context | [RULER 128K](results/ruler-128k/) | 65.56 | N/A (32K native context) | 🟢 **Yes**. Generate the synthetic tasks locally and score predictions against their answer keys. [Harness](https://github.com/NVIDIA/RULER) | Configurable; 6,500 at 500 examples × 13 tasks | $0 |
 | **Overall** | **Average across all 29 scores** | **49.37** | **—** | — | — | — |
