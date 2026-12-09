@@ -1,5 +1,8 @@
 # Liquid LFM3-1.7B vs. Bielik 11B v3.2 Instruct
 
+> [!IMPORTANT]
+> **Bielik vLLM setup for tool calling and reasoning.** Use vLLM 0.24 or newer with the chat template shipped with Bielik 11B v3.2 Instruct. Enable automatic tool choice and load SpeakLeash’s `bielik_vllm_tool_parser.py` and `bielik_vllm_reasoning_parser.py`. These plugins turn Bielik’s output into the structured `tool_calls` an agent can execute and keep reasoning separate from the final answer a benchmark scores. Both plugins run inside vLLM and require no additional API calls. [SpeakLeash tools](https://github.com/speakleash/bielik-tools/tree/main/tools) · [v3.2 launch command](https://huggingface.co/speakleash/Bielik-11B-v3.2-Instruct#serving-with-vllm-tool-calling-and-reasoning)
+
 Scores come from each model's published evaluation. A dash means no score for that benchmark and variant was found in the cited sources. Evaluation settings may differ between publishers.
 
 Each benchmark links to its results folder. **Target model alone?** covers both generating and grading a run after setup. “Yes” allows local code, containers and self-hosted task services. “No” identifies an extra judge, user simulator or external tool API. A self-hosted judge still counts as an extra model call. The dependencies describe the documented harnesses. Liquid’s exact service configuration is only partially documented.
