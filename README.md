@@ -5,6 +5,18 @@
 
 Scores come from each model's published evaluation. A dash means no score for that benchmark and variant was found in the cited sources. Evaluation settings may differ between publishers.
 
+### Fabryka measurements contributed by Relaw
+
+| Benchmark | Liquid LFM3-1.7B | Bielik 11B v3.2 Instruct |
+|---|---:|---:|
+| [τ³-bench, four-domain average](results/tau3-bench-4-domains-average/) | 64.91 | 14.42 |
+| [IFEval](results/ifeval/) | 95.19 | 73.20 |
+| [BFCL V4, multi-turn only](results/bfcl-v4/) | 61.9 | 13.4 |
+
+Source: Walery Kusznirski (Relaw), *Trzy drogi do architektury LB448*, 9 December 2026. The figure reports a common protocol for each pair. Sample counts, raw traces, parser settings and actual API spend were unavailable in the figure.
+
+### Published benchmark scores
+
 Each benchmark links to its results folder. **Target model alone?** covers both generating and grading a run after setup. “Yes” allows local code, containers and self-hosted task services. “No” identifies an extra judge, user simulator or external tool API. A self-hosted judge still counts as an extra model call. The dependencies describe the documented harnesses. Liquid’s exact service configuration is only partially documented.
 
 | Category | Benchmark | Liquid LFM3-1.7B | Bielik 11B v3.2 Instruct | Target model alone? | Public workload per target | External API cost (self-hosted target) |
@@ -37,7 +49,7 @@ Each benchmark links to its results folder. **Target model alone?** covers both 
 | Knowledge | [AA-Omniscience accuracy (public)](results/aa-omniscience-accuracy-public/) | 7.07 | — | **No**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | Same 300 responses | $0 incremental with saved grades |
 | Knowledge | [AA-Omniscience non-hallucination (public)](results/aa-omniscience-non-hallucination-public/) | 92.93 | — | **No**. One LLM grading pass labels responses as correct, incorrect or unattempted for all three metrics. [Grading protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) | Same 300 responses | $0 incremental with saved grades |
 | Long context | [AA-LCR](results/aa-lcr/) | 52.83 | — | **No**. An LLM judge checks the answer against the reference. [Scoring protocol](https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR) | 100 questions (~100K input tokens each) | Answer-grading tokens |
-| Long context | [RULER 128K](results/ruler-128k/) | 65.56 | — | **Yes**. Generate the synthetic tasks locally and score predictions against their answer keys. [Harness](https://github.com/NVIDIA/RULER) | Configurable; 6,500 at 500 examples × 13 tasks | $0 |
+| Long context | [RULER 128K](results/ruler-128k/) | 65.56 | N/A (32K native context) | **Yes**. Generate the synthetic tasks locally and score predictions against their answer keys. [Harness](https://github.com/NVIDIA/RULER) | Configurable; 6,500 at 500 examples × 13 tasks | $0 |
 | **Overall** | **Average across all 29 scores** | **49.37** | **—** | — | — | — |
 
 Liquid reports the full suite and its average. [LFM3-1.7B model card](https://huggingface.co/LiquidAI/LFM3-1.7B)
