@@ -7,17 +7,19 @@ Scores come from model reports and Fabryka evaluations. A dash means no score fo
 
 ### Fabryka measurements contributed by Relaw
 
-| Benchmark | Liquid LFM3-1.7B | Bielik 11B v3.2 Instruct |
-|---|---:|---:|
-| [τ³-bench, four-domain average](results/tau3-bench-4-domains-average/) | 64.91 | 14.42 |
-| [IFEval](results/ifeval/) | 95.19 | 73.20 |
-| [BFCL V4, multi-turn only](results/bfcl-v4/) | 61.9 | 13.4 |
+| Benchmark | Liquid LFM3-1.7B | Bielik 11B v3.2 Instruct | Slayer 1B best reported |
+|---|---:|---:| ---: |
+| [τ³-bench, four-domain average](results/tau3-bench-4-domains-average/) | 64.91 | 14.42 |  |
+| [IFEval](results/ifeval/) | 95.19 | 73.20 | 32.72 |
+| [BFCL V4, multi-turn only](results/bfcl-v4/) | 61.9 | 13.4 |  |
+
+Slayer’s IFEval score comes from a separate evaluation of Slayer1B-1.10-Instruct-30.11: prompt-level strict accuracy, 541 prompts, greedy decoding, 1,280 output tokens maximum, standard error 2.02 points. Empty Slayer cells indicate that no matching four-domain τ³ or BFCL V4 multi-turn score was found. [Slayer evaluation data](https://huggingface.co/SlayerLab/Slayer1B-1.10-Instruct-30.11/blob/53d5fc64c7ef304c458d45a697c5287c939d22b6/training/results/summary.json)
 
 The v3.2 technical report separately lists IFEval at 74.31. The paired Fabryka run above measured 73.20. [Technical report](https://arxiv.org/pdf/2612.10041)
 
-Source: Walery Kusznirski, *LFM3-1.7B i Bielik 11B w układzie tabeli Liquid*, Fabryka AI, 3 December 2026.
+Liquid and Bielik measurements: Walery Kusznirski, *LFM3-1.7B i Bielik 11B w układzie tabeli Liquid*, Fabryka AI, 3 December 2026.
 
-Both models ran in vLLM with BF16 precision. Bielik used vLLM 0.32.0 with a 32,768-token context, the tool-call parser from `bielik-tools` and the chat template from its model card.
+Liquid and Bielik ran in vLLM with BF16 precision. Bielik used vLLM 0.32.0 with a 32,768-token context, the tool-call parser from `bielik-tools` and the chat template from its model card.
 
 | Benchmark | Fabryka evaluation settings |
 |---|---|
